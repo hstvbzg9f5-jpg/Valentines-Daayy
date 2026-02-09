@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Question très importante</title>
+  <style>
+    :root { font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; }
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #fafafa; }
+    .card {
+      width: min(680px, calc(100% - 32px));
+      background: white;
+      border-radius: 18px;
+      padding: 22px;
+      box-shadow: 0 12px 30px rgba(0,0,0,.08);
+      position: relative;
+      overflow: hidden;
+    }
+    h1 { margin: 0 0 8px; font-size: 28px; }
+    p { margin: 0 0 18px; color: #444; line-height: 1.45; }
+    .stage {
+      position: relative;
+      height: 220px;
+      border-radius: 14px;
+      background: #f3f3f3;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+    }
+    .btnRow { display: flex; gap: 12px; align-items: center; justify-content: center; }
+    button {
+      border: 0;
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-size: 16px;
+      cursor: pointer;
+      box-shadow: 0 8px 18px rgba(0,0,0,.10);
+    }
+    #yes { background: #111; color: #fff; }
+    #no {
+      background: #fff;
+      color: #111;
+      position: absolute;
+      left: 55%;
+      top: 58%;
+      transform: translate(-50%,-50%);
+      transition: transform .12s ease, left .18s ease, top .18s ease;
+      user-select: none;
+    }
+    .result {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: #f7f7ff;
+      display: none;
+    }
+    .tiny { margin-top: 10px; font-size: 12px; color: #666; }
+    a { color: inherit; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Question TRÈS importante 💘</h1>
+    <p id="msg">Est-ce que tu veux être ma Valentine ?</p>
+
+    <div class="stage" id="stage">
+      <div class="btnRow">
+        <button id="yes">Oui 😍</button>
+      </div>
+      <button id="no" aria-label="Non">Non 🙄</button>
+    </div>
+
+    <div class="result" id="result"></div>
+    <div class="tiny">Astuce : modifie le texte dans le fichier <code>index.html</code> et c’est tout.</div>
+  </div>
+
+  <script>
+    const stage = document.getElementById("stage");
+    const noBtn = document.getElementById("no");
+    const yesBtn = document.getElementById("yes");
+    const result = document.getElementById("result");
+    const msg = document.getElementById("msg");
+
+    function rand(min, max) { return Math.random() * (max - min) + min; }
+
+    function moveNoButton() {
+      const r = stage.getBoundingClientRect();
+      const b = noBtn.getBoundingClientRect();
+
+      // zone utile: on garde le bouton à l’intérieur du cadre
+      const padding = 12;
+      const minX = padding;
+      const minY = padding;
+      const maxX = r.width - b.width - padding;
+      const maxY = r.height - b.height - padding;
+
+      const x = rand(minX, maxX);
+      const y = rand(minY, maxY);
+
+      noBtn.style.left = x + "px";
+      noBtn.style.top  = y + "px";
+      noBtn.style.transform = "none";
+    }
+
+    // Le "Non" fuit dès qu'on s'approche / survole / focus (mobile: touchstart)
+    ["mouseenter", "mousemove", "pointerenter", "pointermove", "touchstart", "focus"].forEach(ev => {
+      stage.addEventListener(ev, (e) => {
+        // si on est proche du bouton, il se déplace
+        const b = noBtn.getBoundingClientRect();
+        const px = (e.touches?.[0]?.clientX) ?? e.clientX;
+        const py = (e.touches?.[0]?.clientY) ?? e.clientY;
+        if (!px || !py) return;
+        const dx = px - (b.left + b.width/2);
+        const dy = py - (b.top  + b.height/2);
+        const dist = Math.hypot(dx, dy);
+        if (dist < 140) moveNoButton();
+      }, { passive: true });
+    });
+
+    // Au cas où quelqu'un arrive à cliquer "Non" (spoiler: ça peut arriver) :)
+    noBtn.addEventListener("click", () => moveNoButton());
+
+    yesBtn.addEventListener("click", () => {
+      msg.textContent = "T'es une good girl";
+      result.style.display = "block";
+      result.textContent = "Merci pour ta participation !";
+      // on “désactive” le non
+      noBtn.style.display = "none";
+      yesBtn.disabled = true;
+      yesBtn.textContent = "À samedi 21:00 mon amour";
+    });
+
+    // place initiale sympa
+    moveNoButton();
+  </script>
+</body>
+</html>
